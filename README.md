@@ -201,6 +201,10 @@ docs/             Screenshots and the 40-second demo video
 
 - [@yaojingang](https://github.com/yaojingang)
 
+## Contact
+
+Questions, ideas or collaboration — email [maintainers@example.invalid](mailto:maintainers@example.invalid), or open an [issue](https://github.com/aigclink/geolook/issues).
+
 ## License
 
 [MIT](LICENSE)

@@ -199,6 +199,10 @@ docs/             スクリーンショットと 40 秒デモ動画
 
 - [@yaojingang](https://github.com/yaojingang)
 
+## お問い合わせ
+
+質問・提案・コラボレーションは [maintainers@example.invalid](mailto:maintainers@example.invalid) まで。[issue](https://github.com/aigclink/geolook/issues) も歓迎。
+
 ## License
 
 [MIT](LICENSE)
