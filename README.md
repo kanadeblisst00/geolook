@@ -8,7 +8,7 @@ For a specific project: status analysis → diagnosis → strategy → implement
 
 English · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-![License](https://img.shields.io/badge/license-MIT-9184d9) ![Python](https://img.shields.io/badge/python-3.9%2B-9184d9) ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-9184d9) ![Deps](https://img.shields.io/badge/deps-requests%20·%20bs4%20·%20lxml-9184d9)
+![License](https://img.shields.io/badge/license-MIT-9184d9) ![Go](https://img.shields.io/badge/go-1.22%2B-9184d9) ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-9184d9) ![Deps](https://img.shields.io/badge/deps-single%20binary%20·%20golang.org%2Fx%2Fnet-9184d9)
 
 <a href="https://www.producthunt.com/products/geolook?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-geolook" target="_blank"><img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1211264&theme=dark&t=1786200566986" alt="GeoLook - Open-source, self-hosted platform for end-to-end GEO | Product Hunt" width="250" height="54" /></a>
 
@@ -83,26 +83,35 @@ Honest limits: single-machine tool, no accounts or team collaboration; sampling 
 
 ### Requirements
 
-- macOS or Linux (Windows via WSL — the code uses `fcntl` file locks)
-- Python **3.9+**
-- Exactly three third-party packages: `requests`, `beautifulsoup4`, `lxml`
+- macOS or Linux (Windows via WSL)
+- Go **1.22+** (to build from source; produces a single self-contained binary)
+- PostgreSQL **16+** (stores structured data such as project configs, samples, tickets, and metrics; HTML reports, assets, and delivery packages remain on disk under `work/`)
 
-### Three steps
+### Quick start
 
 ```bash
-# 1. Clone and install
+# 1. Start PostgreSQL (skip if you already have an instance)
+docker run -d --name geolook-postgres \
+  -e POSTGRES_USER=geolook \
+  -e POSTGRES_PASSWORD=geolook \
+  -e POSTGRES_DB=geolook \
+  -p 5432:5432 \
+  -v geolook_pgdata:/var/lib/postgresql/data \
+  postgres:16-alpine
+
+# 2. Clone, configure .env, and build
 git clone https://github.com/aigclink/geolook.git
 cd geolook
-pip3 install requests beautifulsoup4 lxml
+cp .env.example .env             # set DATABASE_URL and optional API keys
+go build -o geolook ./cmd/geolook
 
-# 2. Start the dashboard (opens your browser)
-python3 scripts/geo.py ui        # → http://127.0.0.1:8765
+# 3. Start the dashboard (runs migrations and seeds app_settings from .env on first startup)
+./geolook ui                     # → http://127.0.0.1:8765
 #    macOS: ./scripts/service.sh install registers it as a standing service
 #    (starts at login, restarts on crash, survives closing every terminal)
 
-# 3. (Optional) Configure engine API keys
-#    A: in the dashboard — Settings → Engines & Keys → "Configure" (writes local .env)
-#    B: cp .env.example .env and edit
+# 4. (Optional) Manage engine API keys in the dashboard
+#    Settings → Engines & Keys → "Configure" persists directly to PostgreSQL app_settings
 ```
 
 **Zero keys works too**: automated sampling is skipped; use the manual sampling sheet loop instead. Crawling, auditing, tickets and assets need no keys. One CN-capable key (e.g. DeepSeek/GLM) unlocks auto-derivation of the question bank / brand facts and AI first drafts.
@@ -118,7 +127,7 @@ ssh -N -L 8765:127.0.0.1:8765 user@your-server   # then open http://127.0.0.1:87
 # Option B: public bind + access token (both required — refuses to start without a token)
 export GEOLOOK_TOKEN=$(openssl rand -hex 16)
 export GEOLOOK_HOST=0.0.0.0
-python3 scripts/geo.py ui
+./geolook ui
 # Enter the token on first visit (or open http://server:8765/?token=TOKEN);
 # afterwards access is via HttpOnly cookie. API calls: X-Geolook-Token header.
 ```
@@ -136,14 +145,14 @@ git pull        # your data lives in work/ and .env, both gitignored
 ### Route A: fully automated (10–30 min)
 
 ```bash
-python3 scripts/geo.py new --url https://example.com --market both
+./geolook new --url https://example.com --market both
 ```
 
 `--market` is `cn` / `global` / `both`. Nine steps run automatically: crawl → audit → derive facts/competitors/questions → sample every engine → tickets → assets → report → auto-verify → delivery package, landing in `work/<slug>/delivery/<date>/`.
 
 ### Route B: dashboard walkthrough (recommended first time)
 
-1. **Onboard** — `python3 scripts/geo.py ui`, follow the 3-step wizard (URL + market), hit "create & auto-bootstrap". The first cycle runs in the background.
+1. **Onboard** — `./geolook ui`, follow the 3-step wizard (URL + market), hit "create & auto-bootstrap". The first cycle runs in the background.
 2. **Review the foundation** (important, ~10 min) — facts are extracted only from your site copy; unknowns are marked "unconfirmed". Check **Brand Facts** (fix wording, add aliases — missing aliases understate mention rate) and the **Question Bank** (do questions read like real user queries?).
 3. **Status** — Overview for the one-line verdict and health score; **Engines** to drill into each engine and replay raw answers (log factual errors on the spot); **Competitors** to see each rival's strongest engine — that's the channel to go build.
 4. **Diagnosis** — Site audit (click a missing block → its fixing ticket) → Gap diagnosis → Channel map (open any channel for its build plan).
@@ -157,7 +166,7 @@ No site is fine — brand-owned sites account for only 1.37% of CN citations; AI
 lives on external channels anyway:
 
 ```bash
-python3 scripts/geo.py init --no-site --name "Product" --materials brief.md --market cn
+./geolook init --no-site --name "Product" --materials brief.md --market cn
 ```
 
 Your brief replaces site copy as the basis for brand facts, competitors and the question
@@ -168,9 +177,9 @@ and **own-site citation rate shows "n/a" instead of 0**. Everything else runs as
 ### Manual sampling for engines without APIs
 
 ```bash
-python3 scripts/geo.py sample-sheet  --slug <project>                      # full sheet
-python3 scripts/geo.py sample-sheet  --slug <project> --intent buyer --limit 20   # weekly buyer-intent check
-python3 scripts/geo.py sample-import --slug <project> --file <sheet>
+./geolook sample-sheet  --slug <project>                      # full sheet
+./geolook sample-sheet  --slug <project> --intent buyer --limit 20   # weekly buyer-intent check
+./geolook sample-import --slug <project> --file <sheet>
 ```
 
 Faster: install the Chrome sampling assistant (`extension/README.md`) and launch a clean sandbox with `extension/sandbox.sh` — queue, one-click extraction and upload, ~10 minutes per weekly round. Review imported samples in the dashboard's **Samples** page (machine parsing is correctable there; corrections recompute metrics instantly).
@@ -204,7 +213,7 @@ Honestly put: it measures a **distribution**, not a fixed value — which is exa
 
 ## Evidence-based scoring
 
-All six audit dimensions are anchored in public empirical data; `scripts/audit.py` implements [references/method.md](references/method.md):
+All six audit dimensions are anchored in public empirical data; `internal/audit` implements [references/method.md](references/method.md):
 
 - High-impact pages average **1,943 words**; low scorers just 170 (11.4×)
 - Numbers **+61.6%**, definitions **+57.3%**, comparisons **+55.3%**, how-to **+41.2%** citation-probability lift
@@ -214,22 +223,23 @@ All six audit dimensions are anchored in public empirical data; `scripts/audit.p
 
 ## Design principles & security boundaries
 
-- **Single-machine, self-hosted**: stdlib `http.server` on 127.0.0.1; no DB, no accounts; data is plain files
+- **Single-machine, self-hosted**: Go `net/http` server on 127.0.0.1 with embedded UI; no DB, no accounts; data is plain files
 - **Never fabricate**: facts only from site copy; inventing competitor names is forbidden; AI drafts must pass lint + human review
 - **Verification is the product**: anything auto-verifiable never relies on someone saying "done"
 - **Publishing is always manual**: channel credentials in local `.env` (mode 600); every publish is an explicit click; WeChat/WordPress go to drafts only
 
 ## Claude Code integration (optional)
 
-This repo doubles as a Claude Code skill ([SKILL.md](SKILL.md)): drop it into your skills directory and tell Claude "do GEO for example.com". Claude is optional — every script is a plain CLI.
+This repo doubles as a Claude Code skill ([SKILL.md](SKILL.md)): drop it into your skills directory and tell Claude "do GEO for example.com". Claude is optional — `./geolook` is a standalone Go CLI binary.
 
 ## Layout
 
 ```
-scripts/          All logic (geo.py CLI · dashboard.py server · ui.html single-page UI · service.sh)
+cmd/geolook/      Go CLI entrypoint (`geolook` single binary)
+internal/         All Go packages (audit · crawl · sample · dashboard + embedded ui.html · ...)
+scripts/          service.sh (macOS LaunchAgent service manager)
 extension/        Chrome sampling assistant + sandbox.sh + its own e2e tests
 references/       Methodology: sampling discipline, content patterns, attribution, citation structures
-tests/            Unit tests
 work/<slug>/      Per-project data (gitignored, never leaves your machine)
 docs/             Screenshots and the 40-second demo video
 ```

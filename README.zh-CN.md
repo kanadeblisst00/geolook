@@ -8,7 +8,7 @@
 
 [English](README.md) · 简体中文 · [日本語](README.ja.md)
 
-![License](https://img.shields.io/badge/license-MIT-9184d9) ![Python](https://img.shields.io/badge/python-3.9%2B-9184d9) ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-9184d9) ![Deps](https://img.shields.io/badge/deps-requests%20·%20bs4%20·%20lxml-9184d9)
+![License](https://img.shields.io/badge/license-MIT-9184d9) ![Go](https://img.shields.io/badge/go-1.22%2B-9184d9) ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-9184d9) ![Deps](https://img.shields.io/badge/deps-单二进制%20·%20golang.org%2Fx%2Fnet-9184d9)
 
 <a href="https://www.producthunt.com/products/geolook?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-geolook" target="_blank"><img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1211264&theme=dark&t=1786200566986" alt="GeoLook - 开源自托管的全流程 GEO 实施平台 | Product Hunt" width="250" height="54" /></a>
 
@@ -107,26 +107,35 @@
 
 ### 环境要求
 
-- macOS 或 Linux（Windows 请用 WSL；代码用了 `fcntl` 文件锁）
-- Python **3.9+**
-- 唯三的第三方依赖：`requests`、`beautifulsoup4`、`lxml`
+- macOS 或 Linux（Windows 请用 WSL）
+- Go **1.22+**（源码编译产出单一自包含二进制 `./geolook`，内嵌前端看板）
+- PostgreSQL **16+**（用于存储项目配置、采样样本、工单与指标等结构化数据；HTML 报告、资产与交付包保留在本地 `work/`）
 
-### 三步跑起来
+### 跑起来
 
 ```bash
-# 1. 克隆并安装依赖
+# 1. 启动 PostgreSQL（如已有现成实例可跳过）
+docker run -d --name geolook-postgres \
+  -e POSTGRES_USER=geolook \
+  -e POSTGRES_PASSWORD=geolook \
+  -e POSTGRES_DB=geolook \
+  -p 5432:5432 \
+  -v geolook_pgdata:/var/lib/postgresql/data \
+  postgres:16-alpine
+
+# 2. 克隆、配置环境变量并编译
 git clone https://github.com/aigclink/geolook.git
 cd geolook
-pip3 install requests beautifulsoup4 lxml
+cp .env.example .env             # 按需修改 DATABASE_URL 与引擎 API Key
+go build -o geolook ./cmd/geolook
 
-# 2. 启动看板（自动打开浏览器）
-python3 scripts/geo.py ui        # → http://127.0.0.1:8765
+# 3. 启动看板（首次启动会自动建表并把 .env 中的 API Key 写入 PostgreSQL app_settings）
+./geolook ui                     # → http://127.0.0.1:8765
 #    macOS 可注册为常驻服务：./scripts/service.sh install
 #   （登录自启、崩溃自动拉起、关终端不停）
 
-# 3.（可选）配置引擎 API Key
-#    方式 A：看板「设置 → 引擎与密钥」里点「配置」填入，自动写进本地 .env
-#    方式 B：cp .env.example .env 后手动编辑
+# 4.（可选）在看板中维护引擎 API Key
+#    看板「设置 → 引擎与密钥」里点「配置」填入，直接持久化到 PostgreSQL app_settings 表
 ```
 
 **一个 Key 都不配也能用**：自动采样会跳过，改用「导出人工采样表 → 人工/浏览器采样 → 回灌」的流程；抓站、体检、工单、资产等功能不依赖任何 Key。配一个国内引擎 Key（如 DeepSeek/GLM）即可解锁「自动推导问题库/品牌事实」和「AI 初稿」。
@@ -143,7 +152,7 @@ ssh -N -L 8765:127.0.0.1:8765 user@your-server
 # 方式 B：绑定公网 + 访问令牌（两个变量缺一不可，不设令牌会拒绝启动）
 export GEOLOOK_TOKEN=$(openssl rand -hex 16)
 export GEOLOOK_HOST=0.0.0.0
-python3 scripts/geo.py ui
+./geolook ui
 # 浏览器首次访问输入令牌（或打开 http://server:8765/?token=令牌），
 # 之后凭 HttpOnly cookie 访问；API 调用带 X-Geolook-Token 头
 ```
@@ -161,14 +170,14 @@ git pull        # 数据在 work/ 与 .env，均被 gitignore，升级不影响
 ### 路线 A：一条命令全自动（约 10–30 分钟）
 
 ```bash
-python3 scripts/geo.py new --url https://example.com --market both
+./geolook new --url https://example.com --market both
 ```
 
 `--market` 取 `cn` / `global` / `both`。九步自动完成：抓站 → 体检 → 推导品牌事实/竞品/问题库 → 逐引擎采样 → 生成工单 → 产出资产 → 报告 → 自动验收 → 交付包。产出在 `work/<项目>/delivery/<日期>/`。
 
 ### 路线 B：看板逐步走（推荐首次使用）
 
-**第 1 步 · 接入品牌**：`python3 scripts/geo.py ui` → 首次进入自动到接入引导，填官网域名、选目标市场，点「创建并开始自动引导」。后台自动跑完首期（可关页面，任务照跑）。
+**第 1 步 · 接入品牌**：`./geolook ui` → 首次进入自动到接入引导，填官网域名、选目标市场，点「创建并开始自动引导」。后台自动跑完首期（可关页面，任务照跑）。
 
 **第 2 步 · 人工核对底座**（重要，10 分钟）：自动推导只从官网正文抽取，抽不到的标「待确认」。到「**品牌事实库**」核对口径、补别名与关键数字；到「**问题库**」检查题目是否像真实用户问法（漏配别名会低估提及率）。
 
@@ -190,7 +199,7 @@ python3 scripts/geo.py new --url https://example.com --market both
 没有自有网站也能做 GEO——官网只占国内引用的 1.37%，AI 可见性主要靠外部阵地：
 
 ```bash
-python3 scripts/geo.py init --no-site --name "商品名" --materials 介绍材料.md --market cn
+./geolook init --no-site --name "商品名" --materials 介绍材料.md --market cn
 ```
 
 介绍材料取代官网正文，成为品牌事实、竞品与问题库的推导底座（不给 `--materials`
@@ -200,10 +209,10 @@ python3 scripts/geo.py init --no-site --name "商品名" --materials 介绍材�
 ### 无 API 引擎的人工采样
 
 ```bash
-python3 scripts/geo.py sample-sheet --slug <项目>    # 导出采样表（含每题指引）
-python3 scripts/geo.py sample-sheet --slug <项目> --intent buyer --limit 20  # 每周买家意图周检表
+./geolook sample-sheet --slug <项目>    # 导出采样表（含每题指引）
+./geolook sample-sheet --slug <项目> --intent buyer --limit 20  # 每周买家意图周检表
 # 人工/浏览器在纳米AI、百度AI、ChatGPT网页版等提问并粘贴回答
-python3 scripts/geo.py sample-import --slug <项目> --file <采样表>
+./geolook sample-import --slug <项目> --file <采样表>
 ```
 
 也可在看板「设置 → 运行任务」里点「导出人工采样表」，「引擎表现」页导入。
@@ -237,7 +246,7 @@ python3 scripts/geo.py sample-import --slug <项目> --file <采样表>
 
 ## 评分依据
 
-六个体检维度全部锚在公开实证数据上，`scripts/audit.py` 是 [references/method.md](references/method.md) 的代码实现。几条最有用的结论：
+六个体检维度全部锚在公开实证数据上，`internal/audit` 是 [references/method.md](references/method.md) 的代码实现。几条最有用的结论：
 
 - 高影响力页面平均 **1,943 词**，低分页仅 170 词（11.4×）
 - 含数字 **+61.6%**、定义 **+57.3%**、对比 **+55.3%**、how-to **+41.2%** 被引用概率
@@ -247,22 +256,23 @@ python3 scripts/geo.py sample-import --slug <项目> --file <采样表>
 
 ## 设计原则与安全边界
 
-- **单机自托管**：标准库 `http.server` 只绑 127.0.0.1；无数据库无账号，数据即文件
+- **单机自托管**：Go `net/http` 只绑 127.0.0.1 并内嵌前端资源；无数据库无账号，数据即文件
 - **宁缺毋滥**：品牌事实只从官网正文抽取，抽不到标「待确认」；竞品严禁发明名字；AI 初稿必须过 lint 并人工核实
 - **验收即产品**：能自动判定的绝不靠人回填
 - **发布永远手动**：渠道凭证在本地 `.env`（权限 600），每次发布人工点击确认；公众号/WordPress 只进草稿箱
 
 ## 与 Claude Code 集成（可选）
 
-本仓库同时是一个 Claude Code 技能（[SKILL.md](SKILL.md)）：放进技能目录后对 Claude 说「给 example.com 做 GEO」即可驱动全流程。不用 Claude 也完全可用——所有脚本都是普通 CLI。
+本仓库同时是一个 Claude Code 技能（[SKILL.md](SKILL.md)）：放进技能目录后对 Claude 说「给 example.com 做 GEO」即可驱动全流程。不用 Claude 也完全可用——`./geolook` 是独立 Go CLI 可执行文件。
 
 ## 目录结构
 
 ```
-scripts/          全部逻辑（geo.py CLI · dashboard.py 看板服务 · ui.html 单页前端 · service.sh 常驻服务）
+cmd/geolook/      Go CLI 入口（编译为单二进制 ./geolook）
+internal/         全部 Go 核心模块（audit · crawl · sample · dashboard 内嵌 ui.html · 单元测试等）
+scripts/          service.sh（macOS LaunchAgent 常驻服务脚本）
 extension/        Chrome 采样助手插件 + sandbox.sh 沙箱 + 自带 e2e 测试
 references/       方法论：采样纪律、内容模式实测、归因口径、国内外平台引用结构
-tests/            单元测试
 work/<slug>/      每个项目的全部数据（gitignore，不出本机）
 docs/             截图与 40 秒演示视频
 ```

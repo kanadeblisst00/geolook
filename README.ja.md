@@ -8,7 +8,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · 日本語
 
-![License](https://img.shields.io/badge/license-MIT-9184d9) ![Python](https://img.shields.io/badge/python-3.9%2B-9184d9) ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-9184d9) ![Deps](https://img.shields.io/badge/deps-requests%20·%20bs4%20·%20lxml-9184d9)
+![License](https://img.shields.io/badge/license-MIT-9184d9) ![Go](https://img.shields.io/badge/go-1.22%2B-9184d9) ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-9184d9) ![Deps](https://img.shields.io/badge/deps-single%20binary%20·%20golang.org%2Fx%2Fnet-9184d9)
 
 <a href="https://www.producthunt.com/products/geolook?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-geolook" target="_blank"><img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1211264&theme=dark&t=1786200566986" alt="GeoLook - オープンソースのセルフホスト型 GEO 実装プラットフォーム | Product Hunt" width="250" height="54" /></a>
 
@@ -81,24 +81,33 @@ GEO 製品の大半は**モニタリング SaaS**です：言及率とランキ�
 
 ### 要件
 
-- macOS または Linux（Windows は WSL 経由——コードが `fcntl` ファイルロックを使用）
-- Python **3.9+**
-- サードパーティ依存はちょうど 3 つ：`requests`、`beautifulsoup4`、`lxml`
+- macOS または Linux（Windows は WSL 経由）
+- Go **1.22+**（ソースからビルドすると単一バイナリ `./geolook` を生成）
+- PostgreSQL **16+**（プロジェクト設定・サンプル・チケット・指標などの構造化データを保存；HTML レポート・資産・納品物はローカルの `work/` に保存）
 
-### 3 ステップ
+### クイックスタート
 
 ```bash
-# 1. クローンしてインストール
+# 1. PostgreSQL を起動（既存インスタンスがある場合はスキップ可）
+docker run -d --name geolook-postgres \
+  -e POSTGRES_USER=geolook \
+  -e POSTGRES_PASSWORD=geolook \
+  -e POSTGRES_DB=geolook \
+  -p 5432:5432 \
+  -v geolook_pgdata:/var/lib/postgresql/data \
+  postgres:16-alpine
+
+# 2. クローン・.env 設定・ビルド
 git clone https://github.com/aigclink/geolook.git
 cd geolook
-pip3 install requests beautifulsoup4 lxml
+cp .env.example .env             # DATABASE_URL と任意の API キーを設定
+go build -o geolook ./cmd/geolook
 
-# 2. ダッシュボードを起動（ブラウザが開きます）
-python3 scripts/geo.py ui        # → http://127.0.0.1:8765
+# 3. ダッシュボードを起動（初回起動時に自動マイグレーションし、.env から app_settings へ初期投入）
+./geolook ui                     # → http://127.0.0.1:8765
 
-# 3.（任意）エンジン API キーを設定
-#    A: ダッシュボード — 設定 → エンジンとキー → 「設定」（ローカル .env に書き込み）
-#    B: cp .env.example .env して編集
+# 4.（任意）ダッシュボードでエンジン API キーを管理
+#    設定 → エンジンとキー → 「設定」で PostgreSQL app_settings テーブルへ直接保存
 ```
 
 **キーゼロでも動きます**：自動サンプリングはスキップされ、手動サンプリングシートのループを使います。クロール・監査・チケット・資産にキーは不要です。中国系エンジンのキー 1 つ（DeepSeek/GLM など）で、質問バンク / ブランドファクトの自動導出と AI 下書きが解放されます。
@@ -114,7 +123,7 @@ ssh -N -L 8765:127.0.0.1:8765 user@your-server   # その後ローカルで http
 # 方法 B：公開バインド + アクセストークン（両方必須。トークン未設定では起動を拒否）
 export GEOLOOK_TOKEN=$(openssl rand -hex 16)
 export GEOLOOK_HOST=0.0.0.0
-python3 scripts/geo.py ui
+./geolook ui
 # 初回アクセス時にトークンを入力（または http://server:8765/?token=トークン を開く）。
 # 以降は HttpOnly cookie で認証。API 呼び出しは X-Geolook-Token ヘッダー。
 ```
@@ -132,14 +141,14 @@ git pull        # データは work/ と .env にあり、どちらも gitignore
 ### ルート A：フル自動（10–30 分）
 
 ```bash
-python3 scripts/geo.py new --url https://example.com --market both
+./geolook new --url https://example.com --market both
 ```
 
 `--market` は `cn` / `global` / `both`。9 ステップが自動実行されます：クロール → 監査 → ファクト/競合/質問の導出 → 全エンジンのサンプリング → チケット → 資産 → レポート → 自動検証 → 納品パッケージ（`work/<slug>/delivery/<date>/` に出力）。
 
 ### ルート B：ダッシュボードで順を追って（初回推奨）
 
-1. **オンボード** — `python3 scripts/geo.py ui` を起動し、3 ステップのウィザード（URL + 市場）に従い「作成して自動ブートストラップ」。初回サイクルはバックグラウンドで実行。
+1. **オンボード** — `./geolook ui` を起動し、3 ステップのウィザード（URL + 市場）に従い「作成して自動ブートストラップ」。初回サイクルはバックグラウンドで実行。
 2. **土台のレビュー**（重要、約 10 分）— ファクトはサイト本文のみから抽出され、不明項目は「未確認」とマークされます。**ブランドファクト**（表現の修正、別名の追加——別名漏れは言及率を過小評価させます）と**質問バンク**（実際のユーザーの聞き方になっているか）を確認。
 3. **現状** — 概要で一行の結論とヘルススコア；**エンジン**で各エンジンを掘り下げ生回答をリプレイ（事実誤認はその場で記録）；**競合**で各ライバルの最強エンジンを確認——そこが次に構築すべきチャネルです。
 4. **診断** — サイト監査（欠落ブロックをクリック → 修正チケットへ）→ ギャップ診断 → チャネルマップ（各チャネルを開いて構築プランを確認）。
@@ -153,7 +162,7 @@ python3 scripts/geo.py new --url https://example.com --market both
 AI 可視性はもともと外部チャネルで決まります：
 
 ```bash
-python3 scripts/geo.py init --no-site --name "商品名" --materials 資料.md --market cn
+./geolook init --no-site --name "商品名" --materials 資料.md --market cn
 ```
 
 資料テキストがサイト本文の代わりに、ブランドファクト・競合・質問バンクの導出基盤に
@@ -164,8 +173,8 @@ python3 scripts/geo.py init --no-site --name "商品名" --materials 資料.md -
 ### API のないエンジンの手動サンプリング
 
 ```bash
-python3 scripts/geo.py sample-sheet  --slug <project>   # 質問別ガイド付きシートを出力
-python3 scripts/geo.py sample-import --slug <project> --file <sheet>
+./geolook sample-sheet  --slug <project>   # 質問別ガイド付きシートを出力
+./geolook sample-import --slug <project> --file <sheet>
 ```
 
 ### CLI チートシート
@@ -197,7 +206,7 @@ python3 scripts/geo.py sample-import --slug <project> --file <sheet>
 
 ## エビデンスに基づくスコアリング
 
-監査の 6 次元はすべて公開実証データに基づき、`scripts/audit.py` が [references/method.md](references/method.md) を実装しています：
+監査の 6 次元はすべて公開実証データに基づき、`internal/audit` が [references/method.md](references/method.md) を実装しています：
 
 - 高インパクトページは平均 **1,943 語**、低スコアページはわずか 170 語（11.4 倍）
 - 数値 **+61.6%**、定義 **+57.3%**、比較 **+55.3%**、ハウツー **+41.2%** の引用確率リフト
@@ -207,22 +216,23 @@ python3 scripts/geo.py sample-import --slug <project> --file <sheet>
 
 ## 設計原則とセキュリティ境界
 
-- **単一マシン・セルフホスト**：標準ライブラリの `http.server` を 127.0.0.1 のみで起動。DB なし、アカウントなし。データはプレーンファイル
+- **単一マシン・セルフホスト**：Go `net/http` を 127.0.0.1 のみで起動（UI 組み込み済み）。DB なし、アカウントなし。データはプレーンファイル
 - **決して捏造しない**：ファクトはサイト本文のみから。競合名の発明は禁止。AI 下書きは lint + 人間レビュー必須
 - **検証こそプロダクト**：自動検証できるものは、人の「完了しました」に依存しない
 - **公開は常に手動**：チャネル認証情報はローカル `.env`（mode 600）。公開は毎回明示的なクリック。WeChat/WordPress は下書きのみ
 
 ## Claude Code 連携（任意）
 
-このリポジトリは Claude Code のスキル（[SKILL.md](SKILL.md)）としても機能します：スキルディレクトリに置いて Claude に「example.com の GEO をやって」と伝えるだけ。Claude なしでも完全に使えます——すべてのスクリプトは通常の CLI です。
+このリポジトリは Claude Code のスキル（[SKILL.md](SKILL.md)）としても機能します：スキルディレクトリに置いて Claude に「example.com の GEO をやって」と伝えるだけ。Claude なしでも完全に使えます——`./geolook` は単体の Go CLI バイナリです。
 
 ## 構成
 
 ```
-scripts/          全ロジック（geo.py CLI · dashboard.py サーバー · ui.html シングルページ UI · service.sh）
+cmd/geolook/      Go CLI エントリポイント（単一バイナリ ./geolook）
+internal/         全 Go パッケージ（audit · crawl · sample · dashboard + 組み込み ui.html · テストなど）
+scripts/          service.sh（macOS 常駐サービス管理）
 extension/        Chrome サンプリングアシスタント + sandbox.sh + e2e テスト
 references/       方法論：サンプリング規律、コンテンツパターン、引用構造
-tests/            ユニットテスト
 work/<slug>/      プロジェクトごとのデータ（gitignore、マシンの外に出ない）
 docs/             スクリーンショットと 40 秒デモ動画
 ```

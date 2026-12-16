@@ -16,11 +16,22 @@ LABEL="cc.geolook.dashboard"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 LOG="$HOME/Library/Logs/geolook-dashboard.log"
-PY="$(command -v python3)"
+BIN="$ROOT/geolook"
 UID_N="$(id -u)"
 
 case "${1:-}" in
   install)
+    if [ ! -x "$BIN" ]; then
+      if command -v go >/dev/null 2>&1; then
+        echo "→ 正在构建 geolook..."
+        (cd "$ROOT" && go build -o "$BIN" ./cmd/geolook)
+      elif command -v geolook >/dev/null 2>&1; then
+        BIN="$(command -v geolook)"
+      else
+        echo "✗ 未找到可执行文件 $BIN，请先运行：go build -o geolook ./cmd/geolook"
+        exit 1
+      fi
+    fi
     mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
     cat > "$PLIST" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -28,8 +39,7 @@ case "${1:-}" in
 <plist version="1.0"><dict>
   <key>Label</key><string>$LABEL</string>
   <key>ProgramArguments</key><array>
-    <string>$PY</string>
-    <string>$ROOT/scripts/geo.py</string>
+    <string>$BIN</string>
     <string>ui</string>
     <string>--no-open</string>
     <string>--port</string><string>8765</string>

@@ -31,7 +31,7 @@ description: >-
 ## 最快的用法：给一个网址
 
 ```bash
-python3 scripts/geo.py new --url https://example.com --market both
+./geolook new --url https://example.com --market both
 ```
 
 九步全自动：建项目 → 抓官网 → 体检 → **自动推导品牌事实/竞品/问题库** →
@@ -54,7 +54,7 @@ python3 scripts/geo.py new --url https://example.com --market both
 ### 界面（推荐）
 
 ```bash
-python3 scripts/geo.py ui        # 默认 http://127.0.0.1:8765（前台运行）
+./geolook ui                     # 默认 http://127.0.0.1:8765（前台运行）
 ./scripts/service.sh install     # 或注册为 macOS 常驻服务：登录自启、崩溃自动拉起，
                                  # 关终端不停；周期复跑因此能按时触发。uninstall 卸载
 ```
@@ -65,12 +65,12 @@ python3 scripts/geo.py ui        # 默认 http://127.0.0.1:8765（前台运行�
 界面为暗色四段主线（AtlasGEO）：**现状**（总览 / 引擎表现 / 竞品对比 / 问题库）→ **诊断**（差距诊断 / 阵地地图 / 品牌事实库）→ **提升**（行动计划 / 内容工作台）→ **成效**（效果验收 / 报告与交付），外加设置与三步接入引导。统一口径：GEO 健康分（五项加权，未测项权重归一）、提及率、引用份额、阵地、任务、内容。总览标题是由数据自动生成的一句结论；所有数字来自同一份采样，算不出的显示「未测」，不编数。
 任务在后台子进程跑，关掉页面也会继续；同一项目同时只允许一个任务，避免抢同一份 audit.json。
 
-只用标准库起服务，前端零外部依赖，断网可用。
+只用 Go 原生 `net/http` 起服务（前端已编译内嵌进二进制），前端零外部依赖，断网可用。
 
 ### 命令行
 
 ```bash
-python3 scripts/geo.py serve --slug <项目>
+./geolook serve --slug <项目>
 ```
 
 抓取 → 体检 → 采样 → 工单 → 资产 → 报告 → 验收上期 → 打包交付，全做完。
@@ -97,7 +97,7 @@ python3 scripts/geo.py serve --slug <项目>
 ## 步骤 0 · 建项目
 
 ```bash
-python3 scripts/geo.py init --url <产品官网> --name <品牌名> --market both
+./geolook init --url <产品官网> --name <品牌名> --market both
 ```
 
 `--market` 取 `cn` / `global` / `both`。
@@ -144,7 +144,7 @@ python3 scripts/geo.py init --url <产品官网> --name <品牌名> --market bot
 没有官网也能做 GEO——AI 可见性本来就主要靠外部阵地，官网只占国内引用的 1.37%：
 
 ```bash
-python3 scripts/geo.py init --no-site --name "商品名" --materials 介绍材料.md --market cn
+./geolook init --no-site --name "商品名" --materials 介绍材料.md --market cn
 ```
 
 材料文本取代官网正文成为推导底座（不给 `--materials` 会生成模板让你填）。
@@ -189,9 +189,9 @@ Key 放项目根目录 `.env`（已 gitignore，权限 600），脚本自动加�
 Claude 网页版/Google AI Overviews——走人工或浏览器采样：
 
 ```bash
-python3 scripts/geo.py sample-sheet --slug <项目>                    # 全量采样表
-python3 scripts/geo.py sample-sheet --slug <项目> --intent buyer --limit 20   # 每周买家题轻量核查
-python3 scripts/geo.py sample-import --slug <项目> --file <采样表>
+./geolook sample-sheet --slug <项目>                    # 全量采样表
+./geolook sample-sheet --slug <项目> --intent buyer --limit 20   # 每周买家题轻量核查
+./geolook sample-import --slug <项目> --file <采样表>
 ```
 
 更快的路径是配套的 **Chrome 采样助手插件**（`extension/`，README 有安装说明）：
@@ -254,8 +254,8 @@ python3 scripts/geo.py sample-import --slug <项目> --file <采样表>
 无法程序判定的（如百科词条是否过审）标「待人工」，确认后手动标记：
 
 ```bash
-python3 scripts/geo.py task --slug <项目> --id T-003 --status done --note "词条已上线"
-python3 scripts/geo.py status --slug <项目>     # 进度看板
+./geolook task --slug <项目> --id T-003 --status done --note "词条已上线"
+./geolook status --slug <项目>     # 进度看板
 ```
 
 ### 客户交付 `deliver`
@@ -302,7 +302,7 @@ python3 scripts/geo.py status --slug <项目>     # 进度看板
 
 用 `schedule` skill 建定时任务：
 
-> 每周一早上跑 `python3 geolook/scripts/geo.py serve --slug <项目>`，
+> 每周一早上跑 `./geolook serve --slug <项目>`，
 > 然后读 `work/<项目>/reports/latest.md`，如果出现新的 P0、提及率下降超过 10 个百分点，
 > 或有工单从 done 回归成 todo，就告诉我。
 
@@ -335,17 +335,22 @@ geolook/
 │   ├── global-platforms.md    海外平台适配
 │   ├── content-patterns.md    可抽取内容模板
 │   └── sources.md             资料索引（含 GEORank / GEOFlow 选型）
+├── cmd/geolook/
+│   └── main.go      Go CLI 入口（编译为单二进制 ./geolook）
+├── internal/
+│   ├── cli/         CLI 命令路由      project/     项目初始化
+│   ├── crawl/       抓站            audit/       六维体检
+│   ├── sample/      多平台采样       benchmark/   与全国大盘对照
+│   ├── tasks/       工单系统         generate/    资产生成
+│   ├── verify/      自动验收         deliver/     客户交付包
+│   ├── bootstrap/   自动推导底座     deliverables/ 三份交付物
+│   ├── blueprint/   建设地图         expand/      拓词扩题
+│   ├── analytics/   指标诊断         publish/     渠道发布
+│   ├── dashboard/   界面后端 + 内嵌 ui.html 前端工作台
+│   ├── jobs/        后台任务（子进程 + 实时日志）
+│   └── report/      报告渲染         geolib/      共用工具
 ├── scripts/
-│   ├── geo.py       CLI 总入口
-│   ├── crawl.py     抓站      audit.py     六维体检
-│   ├── sample.py    多平台采样  benchmark.py 与全国大盘对照
-│   ├── tasks.py     工单系统    generate.py  资产生成
-│   ├── verify.py    自动验收    deliver.py   客户交付包
-│   ├── bootstrap.py 自动推导底座  deliverables.py 三份交付物
-│   ├── blueprint.py 建设地图
-│   ├── dashboard.py 界面后端    ui.html      前端工作台
-│   ├── jobs.py      后台任务（子进程 + 实时日志）
-│   └── report.py    报告渲染    geolib.py    共用工具
+│   └── service.sh   macOS 常驻服务管理
 └── work/<slug>/
     ├── geo.json        品牌、竞品、问题库、平台、目标
     ├── content/facts.md 品牌事实卡（所有资产的输入）

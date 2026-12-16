@@ -82,7 +82,7 @@ case "$MODE" in
     fi
     if curl -fsS -m 3 http://127.0.0.1:8765/api/projects >/dev/null 2>&1; then
       echo "✓ 看板在线（127.0.0.1:8765）"
-    else echo "✗ 看板没启动——另开一个终端跑：python3 scripts/geo.py ui"; RC=1; fi
+    else echo "✗ 看板没启动——另开一个终端跑：./geolook ui"; RC=1; fi
     [ "$RC" = 0 ] && echo "闭环就绪：./sandbox.sh 起沙箱就能开始采样" || echo "先解决上面标 ✗ 的项"
     exit $RC ;;
 

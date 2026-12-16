@@ -2,6 +2,7 @@
 // 流程：载入队列 → 选题 → 填入问题(人按回车) → 答案生成完 → 提取 → 保存 → 上传/导出。
 
 const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 let QUEUE = { questions: [], platforms: [], groups: [] };
 let SEL = null;            // 选中的题
 let LAST = null;           // 最近一次提取结果
@@ -15,7 +16,7 @@ const HOST2PLAT = {
   "doubao.com": "doubao_app",
   "google.com": "google_aio",
   "chat.baidu.com": "baidu", "yiyan.baidu.com": "baidu", "wenxin.baidu.com": "baidu",
-  "metaso.cn": "metaso", "n.cn": "nano_ai",
+  "metaso.cn": "metaso",
   "n.cn": "nano_ai", "bot.n.cn": "nano_ai",
 };
 
@@ -25,11 +26,20 @@ const store = {
 };
 
 function serverUrl() { return $("#server").value.trim().replace(/\/$/, "") || "http://127.0.0.1:8765"; }
+function authHeaders(extra) {
+  const h = { ...(extra || {}) };
+  const tok = ($("#token") && $("#token").value || "").trim();
+  if (tok) h["X-Geolook-Token"] = tok;
+  return h;
+}
 function slug() { return $("#slug").value; }
 
 async function apiGet(path) {
-  const r = await fetch(serverUrl() + path);
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const r = await fetch(serverUrl() + path, { headers: authHeaders() });
+  if (!r.ok) {
+    const j = await r.json().catch(() => null);
+    throw new Error((j && j.error) || `HTTP ${r.status}`);
+  }
   return r.json();
 }
 
@@ -61,7 +71,7 @@ async function refreshDiscipline() {
     warns.push("个人日常账号采集：样本会标为「待复核」，别用它下可见性结论");
   warns.push("每题新开对话，不连续追问；答案没提到品牌也照样保存");
   el.hidden = false;
-  el.innerHTML = warns.map(w => "· " + w).join("<br>");
+  el.innerHTML = warns.map(w => "· " + esc(w)).join("<br>");
   el.style.display = warns.length > 1 ? "" : "none";
 }
 
@@ -90,11 +100,11 @@ async function renderQueue() {
   QUEUE.questions.forEach(q => (byGroup[q.group || "未分组"] = byGroup[q.group || "未分组"] || []).push(q));
   const sections = Object.entries(byGroup).map(([g, list]) => {
     const left = list.filter(q => !doneSet.has(collectedKey(p, q.id))).length;
-    return `<div class="small" style="color:var(--t600);margin:8px 0 2px">${g}
+    return `<div class="small" style="color:var(--t600);margin:8px 0 2px">${esc(g)}
         <span style="color:var(--t500)">· 待采 ${left}/${list.length}</span></div>` +
       list.map(q => `
-        <div class="q ${SEL && SEL.id === q.id ? "sel" : ""}" data-id="${q.id}">
-          <span class="id">${q.id}</span>${q.text}
+        <div class="q ${SEL && SEL.id === q.id ? "sel" : ""}" data-id="${esc(q.id)}">
+          <span class="id">${esc(q.id)}</span>${esc(q.text)}
           ${doneSet.has(collectedKey(p, q.id)) ? '<span class="done">✓ 已采</span>' : ""}
         </div>`).join("");
   }).join("");
@@ -110,18 +120,21 @@ async function renderQueue() {
 async function loadProjects() {
   try {
     const ps = await apiGet("/api/projects");
-    $("#slug").innerHTML = ps.map(p => `<option value="${p.slug}">${p.name}</option>`).join("");
+    $("#slug").innerHTML = ps.map(p => `<option value="${esc(p.slug)}">${esc(p.name)}</option>`).join("");
     const saved = await store.get("slug");
     if (saved && ps.some(p => p.slug === saved)) $("#slug").value = saved;
+    $("#qmeta").textContent = "";
   } catch (e) {
-    $("#qmeta").textContent = "连不上看板——先启动 geo.py ui";
+    $("#qmeta").textContent = e.message && e.message.includes("未授权")
+      ? "需要访问令牌——请在上方填入 GEOLOOK_TOKEN"
+      : "连不上看板——先启动 geolook ui";
   }
 }
 
 function renderGroups() {
   $("#groups").innerHTML = (QUEUE.groups || []).map(g => `
     <span class="chip ${GROUPS.includes(g.name) ? "on" : ""} ${g.buyer ? "buyer" : ""}"
-      data-g="${g.name}" title="${g.buyer ? "买家意图组——离成交最近" : "需求教育/探测组"}">${g.name}<span class="n">${g.count}</span></span>`).join("");
+      data-g="${esc(g.name)}" title="${g.buyer ? "买家意图组——离成交最近" : "需求教育/探测组"}">${esc(g.name)}<span class="n">${g.count}</span></span>`).join("");
   document.querySelectorAll(".chip").forEach(el => el.onclick = async () => {
     const g = el.dataset.g;
     GROUPS = GROUPS.includes(g) ? GROUPS.filter(x => x !== g) : GROUPS.concat(g);
@@ -131,15 +144,16 @@ function renderGroups() {
 }
 
 async function loadQueue() {
+  if (!slug()) return;
   try {
     const qp = new URLSearchParams({ limit: "40" });
     if (GROUPS.length) qp.set("groups", GROUPS.join(","));
     else qp.set("intent", "buyer");     // 没选过分组时默认买家意图，和周检表口径一致
-    QUEUE = await apiGet(`/api/collect/queue/${slug()}?${qp}`);
+    QUEUE = await apiGet(`/api/collect/queue/${encodeURIComponent(slug())}?${qp}`);
     if (!GROUPS.length && QUEUE.selected && QUEUE.selected.length) GROUPS = QUEUE.selected;
     await store.set("slug", slug());
     $("#platSel").innerHTML = QUEUE.platforms
-      .map(p => `<option value="${p.code}">${p.label}</option>`).join("");
+      .map(p => `<option value="${esc(p.code)}">${esc(p.label)}</option>`).join("");
     await detectPlatform();
     renderGroups();
     SEL = QUEUE.questions[0] || null;
@@ -309,17 +323,17 @@ $("#abort").onclick = () => { RUN = null; alog("已中止"); $("#auto").hidden =
 $("#upload").onclick = async () => {
   if (!SAMPLES.length) { $("#upmsg").textContent = "还没有已采集的样本"; return; }
   try {
-    const r = await fetch(`${serverUrl()}/api/collect/${slug()}`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
+    const r = await fetch(`${serverUrl()}/api/collect/${encodeURIComponent(slug())}`, {
+      method: "POST", headers: authHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({ records: SAMPLES }),
     });
     const j = await r.json();
     if (j.ok) {
-      $("#upmsg").textContent = `✓ 已导入 ${j.imported} 条（A 级人工样本），指标已重算`;
+      $("#upmsg").innerHTML = `<span class="okline">✓ 已导入 ${esc(j.imported)} 条（A 级人工样本），指标已重算</span>`;
       SAMPLES = []; await store.set("samples:" + slug(), []);
       $("#count").textContent = "0"; renderQueue();
-    } else $("#upmsg").textContent = "导入失败：" + (j.error || r.status);
-  } catch (e) { $("#upmsg").textContent = "连不上看板：" + e.message; }
+    } else $("#upmsg").innerHTML = `<span class="errline">导入失败：${esc(j.error || r.status)}</span>`;
+  } catch (e) { $("#upmsg").innerHTML = `<span class="errline">连不上看板：${esc(e.message)}</span>`; }
 };
 
 $("#export").onclick = () => {
@@ -335,9 +349,27 @@ $("#export").onclick = () => {
     }
   }
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown" }));
+  const blobUrl = URL.createObjectURL(new Blob([md], { type: "text/markdown" }));
+  a.href = blobUrl;
   a.download = `geolook-samples-${Date.now()}.md`;
   a.click();
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+};
+
+$("#slug").onchange = async () => {
+  await store.set("slug", slug());
+  SAMPLES = await store.get("samples:" + slug(), []);
+  $("#count").textContent = SAMPLES.length;
+  LAST = null; $("#save").disabled = true; $("#preview").hidden = true; $("#exmeta").textContent = "";
+  await loadQueue();
+};
+$("#server").onchange = async () => {
+  await store.set("server", serverUrl());
+  await loadProjects();
+};
+$("#token").onchange = async () => {
+  await store.set("token", $("#token").value.trim());
+  await loadProjects();
 };
 
 $("#session").onchange = async () => {
@@ -346,6 +378,10 @@ $("#session").onchange = async () => {
 };
 
 (async () => {
+  const savedSrv = await store.get("server");
+  if (savedSrv) $("#server").value = savedSrv;
+  const savedTok = await store.get("token");
+  if (savedTok) $("#token").value = savedTok;
   await loadProjects();
   $("#session").value = await store.get("session", "sandbox");
   GROUPS = await store.get("groups", []);

@@ -30,7 +30,7 @@
 
 1. Chrome 打开 `chrome://extensions` → 右上角开「开发者模式」
 2. 「加载已解压的扩展程序」→ 选择本目录（`extension/`）
-3. 本机启动看板：`python3 scripts/geo.py ui`
+3. 本机启动看板：`./geolook ui`
 
 ## 在哪个浏览器环境里采（重要）
 
@@ -97,8 +97,8 @@ content script 自动注入 → 侧栏载入队列 → 填入问题（验证不�
 保存 → 上传 → 看板样本库确认。跑法：
 
 ```bash
-python3 scripts/geo.py ui &                                   # 看板
-python3 -m http.server 8614 --directory extension &           # fixture
+./geolook ui &                                                # 看板
+npx -y http-server extension -p 8614 &                        # fixture
 node extension/test/e2e.js
 ```
 

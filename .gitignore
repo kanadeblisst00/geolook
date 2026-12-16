@@ -1,5 +1,3 @@
-__pycache__/
-*.pyc
 .DS_Store
 work/
 .env
@@ -8,3 +6,4 @@ docs/plans/
 web/
 nohup.out
 .claude/
+/geolook
