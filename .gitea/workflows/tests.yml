@@ -1,0 +1,52 @@
+name: 代码回归检查
+
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    # This runner has Docker access. Fork code must be reviewed and moved to a
+    # trusted branch before running; do not pass checkout secrets to fork PRs.
+    if: gitea.event_name != 'pull_request' || gitea.event.pull_request.head.repo.full_name == gitea.repository
+    runs-on: ubuntu-24.04-amd64
+    steps:
+      - name: 检出代码
+        env:
+          REPOSITORY_URL: ${{ gitea.server_url }}/${{ gitea.repository }}.git
+          REVISION: ${{ gitea.sha }}
+          CHECKOUT_TOKEN: ${{ secrets.GITEA_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "${CHECKOUT_TOKEN}"
+          auth_header="$(printf 'x-access-token:%s' "${CHECKOUT_TOKEN}" | base64 -w 0)"
+          git init .
+          git remote add origin "${REPOSITORY_URL}"
+          git -c "http.extraHeader=AUTHORIZATION: basic ${auth_header}" \
+            fetch --no-tags --depth=1 origin "${REVISION}"
+          git checkout --detach FETCH_HEAD
+          unset auth_header
+
+      - name: 验证 Shell 脚本语法
+        run: |
+          set -euo pipefail
+          for script in scripts/*.sh; do bash -n "${script}"; done
+
+      - name: 构建 Go 镜像并运行隔离回归
+        run: |
+          set -euo pipefail
+          test "$(docker version --format '{{.Server.Arch}}')" = amd64
+          for base_image in golang:1.27.2-alpine alpine:3.23 postgres:16-alpine; do
+            test "$(docker image inspect --format '{{.Architecture}}' "${base_image}")" = amd64
+          done
+          local_image="geolook-test:${GITEA_RUN_ID}-${GITEA_RUN_ATTEMPT:-1}"
+          trap 'docker image rm "${local_image}" >/dev/null 2>&1 || true' EXIT
+          docker build --pull=false --platform linux/amd64 --tag "${local_image}" .
+          bash scripts/test_in_docker.sh "${local_image}"
