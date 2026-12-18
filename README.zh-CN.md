@@ -159,6 +159,10 @@ export GEOLOOK_HOST=0.0.0.0
 
 公网部署建议再套一层 HTTPS 反向代理（nginx/caddy），令牌走明文 HTTP 会被中间人看到。`.env` 与 `work/` 含密钥和项目数据，注意文件权限。
 
+### 容器部署
+
+详见[部署说明](docs/deployment.md)。
+
 ### 升级
 
 ```bash
@@ -274,7 +278,7 @@ scripts/          service.sh（macOS LaunchAgent 常驻服务脚本）
 extension/        Chrome 采样助手插件 + sandbox.sh 沙箱 + 自带 e2e 测试
 references/       方法论：采样纪律、内容模式实测、归因口径、国内外平台引用结构
 work/<slug>/      每个项目的全部数据（gitignore，不出本机）
-docs/             截图与 40 秒演示视频
+docs/             截图、40 秒演示视频与部署说明（deployment.md）
 ```
 
 ## 致谢
