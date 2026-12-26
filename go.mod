@@ -1,4 +1,4 @@
-module github.com/aigclink/geolook
+module github.com/kanadeblisst00/geolook
 
 go 1.27.1
 

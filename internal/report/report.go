@@ -12,9 +12,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/aigclink/geolook/internal/benchmark"
-	"github.com/aigclink/geolook/internal/geolib"
-	"github.com/aigclink/geolook/internal/store"
+	"github.com/kanadeblisst00/geolook/internal/benchmark"
+	"github.com/kanadeblisst00/geolook/internal/geolib"
+	"github.com/kanadeblisst00/geolook/internal/store"
 )
 
 var GradeNote = map[string]string{

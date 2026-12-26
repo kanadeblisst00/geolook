@@ -8,10 +8,10 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/aigclink/geolook/internal/geolib"
-	"github.com/aigclink/geolook/internal/report"
-	"github.com/aigclink/geolook/internal/store"
-	"github.com/aigclink/geolook/internal/tasks"
+	"github.com/kanadeblisst00/geolook/internal/geolib"
+	"github.com/kanadeblisst00/geolook/internal/report"
+	"github.com/kanadeblisst00/geolook/internal/store"
+	"github.com/kanadeblisst00/geolook/internal/tasks"
 )
 
 var StatusCN = map[string]string{

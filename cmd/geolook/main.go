@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/aigclink/geolook/internal/cli"
+	"github.com/kanadeblisst00/geolook/internal/cli"
 )
 
 func main() {

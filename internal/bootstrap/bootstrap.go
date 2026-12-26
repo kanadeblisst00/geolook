@@ -11,9 +11,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/aigclink/geolook/internal/geolib"
-	"github.com/aigclink/geolook/internal/sample"
-	"github.com/aigclink/geolook/internal/store"
+	"github.com/kanadeblisst00/geolook/internal/geolib"
+	"github.com/kanadeblisst00/geolook/internal/sample"
+	"github.com/kanadeblisst00/geolook/internal/store"
 )
 
 var Groups = []string{"推荐", "比较", "替代", "价格", "风险", "品牌验证", "场景"}

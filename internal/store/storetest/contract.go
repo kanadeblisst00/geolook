@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/aigclink/geolook/internal/store"
+	"github.com/kanadeblisst00/geolook/internal/store"
 )
 
 func RunContractTests(t *testing.T, newStore func(t *testing.T) store.Store) {

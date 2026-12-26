@@ -6,9 +6,9 @@ import (
 	"math"
 	"strings"
 
-	"github.com/aigclink/geolook/internal/benchmark"
-	"github.com/aigclink/geolook/internal/geolib"
-	"github.com/aigclink/geolook/internal/store"
+	"github.com/kanadeblisst00/geolook/internal/benchmark"
+	"github.com/kanadeblisst00/geolook/internal/geolib"
+	"github.com/kanadeblisst00/geolook/internal/store"
 )
 
 var Packages = []string{"实体消歧", "页面技术", "内容矩阵", "标题体系", "知识库", "外部证据", "监测闭环"}

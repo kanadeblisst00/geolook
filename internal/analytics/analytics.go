@@ -9,9 +9,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/aigclink/geolook/internal/audit"
-	"github.com/aigclink/geolook/internal/geolib"
-	"github.com/aigclink/geolook/internal/store"
+	"github.com/kanadeblisst00/geolook/internal/audit"
+	"github.com/kanadeblisst00/geolook/internal/geolib"
+	"github.com/kanadeblisst00/geolook/internal/store"
 )
 
 var Weights = map[string]int{

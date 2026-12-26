@@ -9,9 +9,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/aigclink/geolook/internal/geolib"
-	"github.com/aigclink/geolook/internal/store"
-	"github.com/aigclink/geolook/internal/store/pg"
+	"github.com/kanadeblisst00/geolook/internal/geolib"
+	"github.com/kanadeblisst00/geolook/internal/store"
+	"github.com/kanadeblisst00/geolook/internal/store/pg"
 )
 
 type ImportStats struct {

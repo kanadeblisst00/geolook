@@ -6,6 +6,16 @@
 .codex
 .env
 .env.*
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+*.dump
+*.sql.gz
+backups
+access-token.txt
+deployment.json
 .idea
 .vscode
 .jobs

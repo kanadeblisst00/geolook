@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: geolook
+      POSTGRES_USER: geolook
+      POSTGRES_PASSWORD: ${GEOLOOK_DB_PASSWORD:?Set GEOLOOK_DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "geolook", "-d", "geolook"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://geolook:${GEOLOOK_DB_PASSWORD:?Set GEOLOOK_DB_PASSWORD in .env}@db:5432/geolook?sslmode=disable
+      GEOLOOK_TOKEN: ${GEOLOOK_TOKEN:?Set GEOLOOK_TOKEN in .env}
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - work:/app/work
+
+volumes:
+  pgdata:
+  work:

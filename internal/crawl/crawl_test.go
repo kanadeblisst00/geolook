@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/aigclink/geolook/internal/geolib"
+	"github.com/kanadeblisst00/geolook/internal/geolib"
 )
 
 func TestCrawlHealth(t *testing.T) {

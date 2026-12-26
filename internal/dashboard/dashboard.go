@@ -26,15 +26,15 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/aigclink/geolook/internal/analytics"
-	"github.com/aigclink/geolook/internal/generate"
-	"github.com/aigclink/geolook/internal/geolib"
-	"github.com/aigclink/geolook/internal/jobs"
-	"github.com/aigclink/geolook/internal/project"
-	"github.com/aigclink/geolook/internal/publish"
-	"github.com/aigclink/geolook/internal/sample"
-	"github.com/aigclink/geolook/internal/store"
-	"github.com/aigclink/geolook/internal/tasks"
+	"github.com/kanadeblisst00/geolook/internal/analytics"
+	"github.com/kanadeblisst00/geolook/internal/generate"
+	"github.com/kanadeblisst00/geolook/internal/geolib"
+	"github.com/kanadeblisst00/geolook/internal/jobs"
+	"github.com/kanadeblisst00/geolook/internal/project"
+	"github.com/kanadeblisst00/geolook/internal/publish"
+	"github.com/kanadeblisst00/geolook/internal/sample"
+	"github.com/kanadeblisst00/geolook/internal/store"
+	"github.com/kanadeblisst00/geolook/internal/tasks"
 )
 
 //go:embed ui.html

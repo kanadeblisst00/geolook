@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/aigclink/geolook/internal/geolib"
-	"github.com/aigclink/geolook/internal/store"
+	"github.com/kanadeblisst00/geolook/internal/geolib"
+	"github.com/kanadeblisst00/geolook/internal/store"
 	"golang.org/x/net/html"
 )
 

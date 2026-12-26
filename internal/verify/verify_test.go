@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/aigclink/geolook/internal/geolib"
-	"github.com/aigclink/geolook/internal/tasks"
+	"github.com/kanadeblisst00/geolook/internal/geolib"
+	"github.com/kanadeblisst00/geolook/internal/tasks"
 )
 
 func platMap(market string, mention, cite any) map[string]any {

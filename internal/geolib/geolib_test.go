@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/aigclink/geolook/internal/store/storetest"
+	"github.com/kanadeblisst00/geolook/internal/store/storetest"
 )
 
 func TestWriteJSONAtomic(t *testing.T) {

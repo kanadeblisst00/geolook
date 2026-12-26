@@ -7,7 +7,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/aigclink/geolook/internal/store"
+	"github.com/kanadeblisst00/geolook/internal/store"
 )
 
 type memLockKey struct{}

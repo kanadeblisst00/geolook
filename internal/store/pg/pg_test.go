@@ -5,9 +5,9 @@ import (
 	"os"
 	"testing"
 
-	"github.com/aigclink/geolook/internal/store"
-	"github.com/aigclink/geolook/internal/store/pg"
-	"github.com/aigclink/geolook/internal/store/storetest"
+	"github.com/kanadeblisst00/geolook/internal/store"
+	"github.com/kanadeblisst00/geolook/internal/store/pg"
+	"github.com/kanadeblisst00/geolook/internal/store/storetest"
 )
 
 func TestOpenRejectsEmptyDSN(t *testing.T) {

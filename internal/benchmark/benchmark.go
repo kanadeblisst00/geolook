@@ -4,7 +4,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/aigclink/geolook/internal/geolib"
+	"github.com/kanadeblisst00/geolook/internal/geolib"
 )
 
 type CrossPlatformEntry struct {

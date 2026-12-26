@@ -327,7 +327,7 @@ const UI_D={en:{
 '系统生成的可部署产物':'Generated deployable artifacts','选一个文件查看。每个文件顶部会说明它的去处。':'Pick a file. Each shows where it should go.',
 '所有配置在一处，按「改了会影响什么」分组':'All settings in one place, grouped by impact',
 '品牌与项目':'Brands & projects','域名':'Domain','站点体检均分':'Audit avg','引擎与密钥':'Engines & keys','运行任务':'Run jobs','周期复跑':'Scheduled re-run','关':'Off',
-'点「配置」填 Key 和模型，写入项目根目录 .env，立即生效。无 API 的引擎走人工采样表。':'Click Configure to set keys & models (written to local .env, effective immediately). Engines without APIs use manual sheets.',
+'点「配置」填 Key 和模型，保存在 PostgreSQL 中。无 API 的引擎走人工采样表。':'Click Configure to set keys & models (stored in PostgreSQL). Engines without APIs use manual sheets.',
 '后台子进程执行，关掉页面也会跑完。同一项目同时只跑一个。':'Jobs run as background subprocesses. One at a time per project.',
 '✦ 全自动引导':'✦ Auto-bootstrap','▶ 跑完整一期':'▶ Run full cycle','发布渠道':'Publishing channels','已就绪':'Ready','人工采样':'Manual','已配置':'Configured',
 '最近发布：':'Recent publishes:','发布到渠道':'Publish to channel','发布':'Publish','渠道配置':'Channel config','该文件的发布记录':'Publish history for this file',
@@ -395,7 +395,7 @@ const UI_D={en:{
 '下降未必是变差——采样有噪声':'低下 = 悪化とは限らない——サンプリングにはノイズがある',
 '重抓站点后自动判定；回归项自动打回行动计划':'サイト再取得後に自動判定。退行項目は自動でアクションプランへ差し戻し',
 '词数接近 0 的是前端渲染空壳页——AI 抓取器看到的是空白，这是国内官网最常见的致命伤。修复清单见':'語数ほぼ 0 はフロントエンド描画の空ページ——AI クローラには白紙に見える。修正リストは',
-'点「配置」填 Key 和模型，写入项目根目录 .env，立即生效。无 API 的引擎走人工采样表。':'「設定」で Key とモデルを入力するとローカル .env に書き込まれ即時反映。API なしのエンジンは手動採取表で。',
+'点「配置」填 Key 和模型，保存在 PostgreSQL 中。无 API 的引擎走人工采样表。':'「設定」で Key とモデルを入力すると PostgreSQL に保存されます。API なしのエンジンは手動採取表で。',
 '后台子进程执行，关掉页面也会跑完。同一项目同时只跑一个。':'バックグラウンドのサブプロセスで実行され、ページを閉じても完走。同一プロジェクトは同時 1 件のみ。',
 '最近发布：':'最近の公開：','已就绪':'準備完了','人工采样':'手動','已配置':'設定済み',
 '发布到渠道':'チャネルへ公開','发布':'公開','渠道配置':'チャネル設定',
@@ -587,7 +587,7 @@ Object.assign(UI_D.en,{
 '本期摘要（自动生成）':'This round’s summary (auto-generated)','人工采样表（无 API 的引擎）':'Manual sheets (engines without APIs)','导出采样表':'Export sheets',
 '历史诊断报告':'Past diagnosis reports','每期存档，可对比 delta。':'Archived per round; compare deltas.','历史交付包':'Past delivery packages','每期打包的客户交付物。':'Client deliverables packaged per round.','任务 CSV':'Tasks CSV','自动交付':'Auto delivery',
 '导出人工采样表':'Export manual sheets',
-'把成稿从「内容工作台」发到你自己的渠道。凭证写 .env；':'Publish finals from the Workbench to your own channels. Credentials live in .env; ',
+'把成稿从「内容工作台」发到你自己的渠道。凭证保存在 PostgreSQL 中；':'Publish finals from the Workbench to your own channels. Credentials are stored in PostgreSQL. ',
 '发布永远由你手动点击，没有自动发布':'publishing is always your manual click — never automatic','；公众号 / WordPress 只建草稿，在各自后台确认后才对外。':'; WeChat / WordPress get drafts only, released after you confirm in their consoles.',
 'GitHub 仓库':'GitHub repo','Contents API 提交 markdown 到你的仓库（配 Pages/静态站即上线）':'Commits markdown via the Contents API (live with Pages / a static site)',
 'REST API 新建草稿文章，登录后台确认后再发布':'Creates draft posts via REST API — confirm in wp-admin before they go live',
@@ -637,7 +637,7 @@ Object.assign(UI_D.ja,{
 '本期摘要（自动生成）':'今期サマリー（自動生成）','人工采样表（无 API 的引擎）':'手動採取表（API なしエンジン）','导出采样表':'採取表を出力',
 '历史诊断报告':'過去の診断レポート','每期存档，可对比 delta。':'毎期アーカイブ。デルタ比較可。','历史交付包':'過去の納品パッケージ','每期打包的客户交付物。':'毎期の顧客納品物。','任务 CSV':'タスク CSV','自动交付':'自動納品',
 '导出人工采样表':'手動採取表を出力',
-'把成稿从「内容工作台」发到你自己的渠道。凭证写 .env；':'完成稿をワークベンチから自分のチャネルへ公開。認証情報は .env に。',
+'把成稿从「内容工作台」发到你自己的渠道。凭证保存在 PostgreSQL 中；':'完成稿をワークベンチから自分のチャネルへ公開。認証情報は PostgreSQL に保存されます。',
 '发布永远由你手动点击，没有自动发布':'公開は常に手動クリック——自動公開はない','；公众号 / WordPress 只建草稿，在各自后台确认后才对外。':'。公式アカウント / WordPress は下書きのみ作成し、各管理画面で確認後に公開。',
 'GitHub 仓库':'GitHub リポジトリ','Contents API 提交 markdown 到你的仓库（配 Pages/静态站即上线）':'Contents API で markdown をコミット（Pages/静的サイトで即公開）',
 'REST API 新建草稿文章，登录后台确认后再发布':'REST API で下書き作成——wp-admin で確認後に公開',
@@ -760,7 +760,7 @@ Object.assign(UI_D.en,{
 '这些域名在竞品语境里被引用 ≥2 次、从未出现在你的语境——最直接的阵地进攻清单。':'Domains cited ≥2× in rival contexts and never in yours — your most direct channel hit-list.',
 '你的官网':'Your site',
 // 设置引擎分层
-'引擎与密钥':'Engines & keys','Key 写入项目根目录 .env，立即生效。':'Keys are written to .env at repo root, effective immediately.',
+'引擎与密钥':'Engines & keys','Key 保存在 PostgreSQL 中。':'Keys are stored in PostgreSQL.',
 '配好任意 1 个引擎就能开始采样':'One configured engine is enough to start sampling','，配得越多覆盖越全。':' — more engines, fuller coverage.',
 '优先 · 联网':'Priority · search','可选 · 不联网':'Optional · no search','可不配 · 当前项目用不到':'Skippable · unused by this project',
 '无需配置 · 没有公开 API，走人工周检表':'No key needed · no public API, weekly manual sheet','不配不影响当前项目':'Safe to skip','仍要配置':'Configure anyway','人工采样 · 无 Key':'Manual · no key',
@@ -817,7 +817,7 @@ Object.assign(UI_D.ja,{
 '它被谁引用（高亮=你没覆盖）':'引用元（ハイライト＝未カバー）','对照阵地地图 →':'チャネルマップと対照 →',
 '这些域名在竞品语境里被引用 ≥2 次、从未出现在你的语境——最直接的阵地进攻清单。':'競合文脈で 2 回以上引用され自社文脈に一度も出ないドメイン——最直接の攻略リスト。',
 '你的官网':'自社サイト',
-'引擎与密钥':'エンジンとキー','Key 写入项目根目录 .env，立即生效。':'キーはリポジトリ直下の .env に保存、即時反映。',
+'引擎与密钥':'エンジンとキー','Key 保存在 PostgreSQL 中。':'キーは PostgreSQL に保存されます。',
 '配好任意 1 个引擎就能开始采样':'エンジン 1 つの設定でサンプリング開始可','，配得越多覆盖越全。':'——多いほどカバレッジ向上。',
 '优先 · 联网':'優先 · 検索あり','可选 · 不联网':'任意 · 検索なし','可不配 · 当前项目用不到':'不要 · 本プロジェクト対象外',
 '无需配置 · 没有公开 API，走人工周检表':'設定不要 · 公開 API なし、週次手動シートで','不配不影响当前项目':'未設定でも影響なし','仍要配置':'それでも設定','人工采样 · 无 Key':'手動 · キー不要',
@@ -1030,14 +1030,14 @@ Object.assign(UI_D.ja,{
 Object.assign(UI_D.en,{
 '词数接近 0 的是前端渲染空壳页——AI 抓取器看到的是空白，这是国内官网最常见的致命伤。修复清单见「行动计划」。':'Word counts near 0 are client-rendered shell pages — AI crawlers see a blank. The most common fatal flaw on CN sites; fix list in Action Plan.',
 '品牌认知 · 点名探测题（展示品牌被复述率，不计入提及率，也不参与上方选题排序）':'Brand recognition · named probes (echo rate only — excluded from mention rate and topic ranking above)',
-'凭证写 .env（已 gitignore）；':'Credentials live in .env (gitignored); ',
+'凭证保存在 PostgreSQL 中；':'Credentials are stored in PostgreSQL. ',
 'Google AI Overviews（搜索页顶部 AI 摘要，无则记「未触发」）':'Google AI Overviews (AI summary atop search results; log "not triggered" when absent)',
 '秘塔AI搜索（引用为角标非链接，答案可采、引用常为 0 条）':'Metaso AI Search (citations are footnote markers, not links — answers extract fine, citations usually 0)',
 });
 Object.assign(UI_D.ja,{
 '词数接近 0 的是前端渲染空壳页——AI 抓取器看到的是空白，这是国内官网最常见的致命伤。修复清单见「行动计划」。':'語数ほぼ 0 はクライアント描画の空シェル——AI クローラーには白紙。修正リストはアクションプランへ。',
 '品牌认知 · 点名探测题（展示品牌被复述率，不计入提及率，也不参与上方选题排序）':'ブランド認知 · 指名質問（復唱率のみ表示——言及率にも上の並び順にも不算入）',
-'凭证写 .env（已 gitignore）；':'資格情報は .env（gitignore 済）に保存；',
+'凭证保存在 PostgreSQL 中；':'認証情報は PostgreSQL に保存されます。',
 'Google AI Overviews（搜索页顶部 AI 摘要，无则记「未触发」）':'Google AI Overviews（検索上部の AI 要約。無い場合は「未発火」と記録）',
 '秘塔AI搜索（引用为角标非链接，答案可采、引用常为 0 条）':'秘塔AI検索（引用は脚注マーカーでリンクなし——回答は採取可、引用は通常 0 件）',
 });
@@ -2499,7 +2499,7 @@ async function vPublishing(){
   const ready=pubs.filter(x=>!x.missing.length).length;
   return `<div class="page" style="max-width:1080px">
     ${head('账号 · 发布渠道','把成稿发到你自己的渠道',
-      '凭证写 .env（已 gitignore）；<b>发布永远由你手动点击，没有自动发布</b>；公众号 / WordPress 只建草稿，在各自后台确认后才对外。')}
+      '凭证保存在 PostgreSQL 中；<b>发布永远由你手动点击，没有自动发布</b>；公众号 / WordPress 只建草稿，在各自后台确认后才对外。')}
 
     <div class="g3" style="margin:22px 0 16px">
       <div class="card elev" style="padding:15px;gap:3px"><div style="font-size:11.5px;color:var(--t500)">就绪渠道</div>
@@ -2591,7 +2591,7 @@ async function vSettings(){
             <button class="btn ${k.ok===true?'btn-ghost':'btn-secondary'}" style="font-size:12px;padding:2px 8px" onclick="editKey(${k.i})">${k.ok===true?'修改':'配置'}</button></div>`;
           return `
           <div><div style="font-size:15px;font-weight:500">引擎与密钥</div>
-            <div style="font-size:11.5px;color:var(--t600)">Key 写入项目根目录 .env，立即生效。<b>配好任意 1 个引擎就能开始采样</b>，配得越多覆盖越全。</div></div>
+            <div style="font-size:11.5px;color:var(--t600)">Key 保存在 PostgreSQL 中。<b>配好任意 1 个引擎就能开始采样</b>，配得越多覆盖越全。</div></div>
           <div style="font-size:12px;margin-top:2px;color:${done?'var(--t400)':'var(--a300)'}">建议配置 ${done}/${need.length} 已就绪${done?'':' —— 从「优先 · 联网」的引擎开始'}</div>
 
           <div style="font-size:11px;letter-spacing:.08em;color:var(--t600);margin-top:8px">建议配置 · 当前项目（${mktLabel(M)}）采样用</div>
@@ -2748,7 +2748,7 @@ function editKey(i){
     ${k.model_env?`<div class="field"><label>模型（${esc(k.model_env)}，留空用默认）</label>
       <input id="k-model" class="input" value="${k.model_set?esc(k.model):''}" placeholder="${esc(k.model)}"></div>`:''}
     <div class="row" style="justify-content:flex-end;margin-top:12px">
-      ${k.ok===true?`<button class="btn btn-ghost" style="margin-right:auto" onclick="if(confirm('确定从 .env 删除 ${esc(k.env)}？'))saveKey(${i},true)">清除 Key</button>`:''}
+      ${k.ok===true?`<button class="btn btn-ghost" style="margin-right:auto" onclick="if(confirm('确定从数据库删除 ${esc(k.env)}？'))saveKey(${i},true)">清除 Key</button>`:''}
       <button class="btn btn-secondary" onclick="closeModal()">取消</button>
       <button class="btn btn-primary" onclick="saveKey(${i})">保存</button></div>`);
 }
@@ -2762,7 +2762,7 @@ async function saveKey(i,clear){
   }
   if(!Object.keys(u).length){closeModal();return}
   const r=await post('/api/keys',{updates:u});
-  toast(r.ok?'已写入 .env':'失败：'+(r.error||''),r.ok?'':'err');
+  toast(r.ok?'已保存到数据库':'失败：'+(r.error||''),r.ok?'':'err');
   if(r.ok){closeModal();KEYS=null;render()}
 }
 

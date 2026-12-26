@@ -3,7 +3,7 @@ package benchmark
 import (
 	"testing"
 
-	"github.com/aigclink/geolook/internal/geolib"
+	"github.com/kanadeblisst00/geolook/internal/geolib"
 )
 
 func TestCompare(t *testing.T) {

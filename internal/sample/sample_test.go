@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/aigclink/geolook/internal/geolib"
-	"github.com/aigclink/geolook/internal/store/storetest"
+	"github.com/kanadeblisst00/geolook/internal/geolib"
+	"github.com/kanadeblisst00/geolook/internal/store/storetest"
 )
 
 var testCfg = map[string]any{

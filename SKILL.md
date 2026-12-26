@@ -24,7 +24,7 @@ description: >-
 核心判断只有一句：**GEO 的终点不是排名，是 AI 答案里那句话是不是按你的口径说的。**
 所以最小单位不是页面，是**可被抽取的事实块**。
 
-项目目录：`geolook`，每个客户/产品一个 `work/<slug>/`。
+在仓库根目录执行命令，先按 [README](README.md) 启动 PostgreSQL 并配置连接。每个客户/产品一个 `work/<slug>/`。
 
 ---
 
@@ -183,7 +183,7 @@ description: >-
 | 海外 | Grok | `XAI_API_KEY` | xAI API，不联网 |
 | 海外 | Perplexity | `PERPLEXITY_API_KEY` | 原生联网并返回 citations，海外证据质量最好 |
 
-Key 放项目根目录 `.env`（已 gitignore，权限 600），脚本自动加载。
+建议在看板「设置」中配置密钥。密钥保存在 PostgreSQL，备份与导出时请保护敏感数据。
 
 没有公开联网 API 的——国内纳米AI搜索/百度AI/豆包 App，海外 ChatGPT 网页版/
 Claude 网页版/Google AI Overviews——走人工或浏览器采样：

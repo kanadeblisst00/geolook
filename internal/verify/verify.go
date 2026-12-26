@@ -11,11 +11,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/aigclink/geolook/internal/audit"
-	"github.com/aigclink/geolook/internal/crawl"
-	"github.com/aigclink/geolook/internal/geolib"
-	"github.com/aigclink/geolook/internal/store"
-	"github.com/aigclink/geolook/internal/tasks"
+	"github.com/kanadeblisst00/geolook/internal/audit"
+	"github.com/kanadeblisst00/geolook/internal/crawl"
+	"github.com/kanadeblisst00/geolook/internal/geolib"
+	"github.com/kanadeblisst00/geolook/internal/store"
+	"github.com/kanadeblisst00/geolook/internal/tasks"
 )
 
 var reReportStem = regexp.MustCompile(`(\d{4}-\d{2}-\d{2})(?:-(\d{6}))?`)
